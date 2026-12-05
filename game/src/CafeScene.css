@@ -1,0 +1,92 @@
+.cafe-scene {
+  aspect-ratio: 760 / 520;
+  background: #c89168;
+}
+
+.cafe-scene svg {
+  overflow: hidden;
+  shape-rendering: crispEdges;
+}
+
+.cafe-scene .scene-interactive {
+  cursor: pointer;
+  outline: none;
+}
+
+.cafe-scene .scene-interactive:hover,
+.cafe-scene .scene-interactive:focus-visible {
+  filter: brightness(1.12) drop-shadow(0 0 3px #fff3bd);
+}
+
+.cafe-scene .scene-interactive:focus-visible {
+  outline: 3px solid #fff4bc;
+  outline-offset: 3px;
+}
+
+.cafe-scene .station-empty,
+.cafe-scene .counter-label,
+.cafe-scene .level-text,
+.cafe-scene .mat-text,
+.cafe-scene .cat-name text,
+.cafe-scene .sale-effects text {
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  paint-order: stroke;
+}
+
+.cafe-scene .station-empty { font-size: 7px; fill: #986e55; letter-spacing: .2px; }
+.cafe-scene .counter-label { font-size: 7px; fill: #f7ddb3; letter-spacing: .5px; }
+.cafe-scene .level-text { font-size: 9px; fill: #6b5340; }
+.cafe-scene .mat-text { font-size: 10px; fill: #775a46; letter-spacing: 2px; }
+.cafe-scene .cat-name text { font-size: 9px; fill: #625341; }
+.cafe-scene .cat-name { opacity: 0; transition: opacity .15s; }
+.cafe-scene .pixel-cat:hover + .cat-name,
+.cafe-scene .pixel-cat:focus-visible + .cat-name { opacity: 1; }
+
+.cafe-scene .pixel-tail,
+.cafe-scene .plant-leaves,
+.cafe-scene .helper-bob,
+.cafe-scene .beep-idle,
+.cafe-scene .beep-brew,
+.cafe-scene .cat-reaction {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.cafe-scene .pixel-tail { animation: pixel-tail 2.4s steps(2, end) infinite alternate; }
+.cafe-scene .customer-position { transition: transform .25s linear; }
+.cafe-scene .customer-speech text, .cafe-scene .order-bubble text { font: bold 10px 'Courier New', monospace; fill: #513c2d; }
+.cafe-scene .order-bubble { animation: pixel-bob 1s steps(2, end) infinite; }
+.cafe-scene .cat-drink { animation: cat-drink 4s steps(3, end) infinite; }
+.cafe-scene .plant-leaves { animation: pixel-leaves 3.8s steps(2, end) infinite alternate; }
+.cafe-scene .helper-bob { animation: pixel-bob 1.8s steps(2, end) infinite; }
+.cafe-scene .beep-idle { animation: pixel-bob 2.8s steps(2, end) infinite; }
+.cafe-scene .beep-brew { animation: beep-brew 1.4s steps(4, end); }
+.cafe-scene .pixel-steam { animation: pixel-steam 1.8s steps(3, end) infinite; }
+.cafe-scene .cat-reaction { animation: happy-hop .7s steps(3, end); }
+.cafe-scene .sale-float { animation: sale-float 1.5s steps(8, end) forwards; }
+.cafe-scene .sale-heart { animation: sale-heart 1.2s steps(5, end) forwards; }
+.cafe-scene .sale-effects text { font-size: 12px; fill: #795834; }
+
+@keyframes pixel-tail { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+@keyframes cat-drink { 0%, 55%, 100% { transform: translateY(0); } 65%, 80% { transform: translateY(-9px); } }
+@keyframes pixel-leaves { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+@keyframes pixel-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes pixel-steam { 0% { opacity: 0; transform: translateY(3px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-5px); } }
+@keyframes beep-brew { 0%, 100% { transform: translateY(0); } 35%, 65% { transform: translateY(-34px); } 50% { transform: translateY(-38px); } }
+@keyframes happy-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px); } }
+@keyframes sale-float { 0% { opacity: 1; transform: translateY(0); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-36px); } }
+@keyframes sale-heart { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-24px); } }
+
+@media (max-width: 680px) {
+  .cafe-scene .scene-label { top: 6px; left: 6px; font-size: 6px; padding: 5px 6px; }
+  .cafe-scene .scene-hint { bottom: 5px; font-size: 8px; padding: 5px 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cafe-scene *, .cafe-scene *::before, .cafe-scene *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cafe-scene .sale-effects { display: none; }
+}
