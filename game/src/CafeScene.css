@@ -67,6 +67,18 @@
 .cafe-scene .sale-float { animation: sale-float 1.5s steps(8, end) forwards; }
 .cafe-scene .sale-heart { animation: sale-heart 1.2s steps(5, end) forwards; }
 .cafe-scene .sale-effects text { font-size: 12px; fill: #795834; }
+.furniture-leaves { transform-box: fill-box; transform-origin: center bottom; animation: furniture-sway 3s steps(100, end) infinite alternate; }
+.furniture-steam { animation: furniture-steam 2s steps(100, end) infinite; }
+.furniture-light { animation: furniture-light 2s steps(100, end) infinite; }
+@keyframes furniture-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes furniture-steam { 0% { opacity: 0; transform: translateY(2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-5px); } }
+@keyframes furniture-light { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+.cafe-scene .cafe-weather { fill: #557c80; font: bold 12px monospace; }
+.cafe-scene .build-tile { cursor: pointer; outline: none; }
+.cafe-scene .build-tile rect { fill: #f9e3ac; fill-opacity: .18; stroke: #fff3cf; stroke-opacity: .8; stroke-width: 1.5; }
+.cafe-scene .build-tile.fixed-tile rect { fill: #684636; fill-opacity: .35; stroke: #b98f73; }
+.cafe-scene .build-tile:hover rect, .cafe-scene .build-tile:focus-visible rect { fill: #f9e3ac; fill-opacity: .55; stroke: #fff9db; stroke-width: 3; }
+.cafe-scene .scene-label, .cafe-scene .scene-hint { pointer-events: none; }
 
 @keyframes pixel-tail { from { transform: translateY(0); } to { transform: translateY(-4px); } }
 @keyframes cat-drink { 0%, 55%, 100% { transform: translateY(0); } 65%, 80% { transform: translateY(-9px); } }

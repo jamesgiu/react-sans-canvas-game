@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="48" viewBox="0 0 192 48" shape-rendering="crispEdges">
+  <title>Steaming coffee sprites</title>
+  <defs>
+    <g id="coffee">
+      <path d="M9 29h25v3h-2v8h-3v3H14v-3h-3v-8H9z" fill="#a77b57"/>
+      <path d="M11 28h21v3h-2v8h-3v2H15v-2h-2v-8h-2z" fill="#fff1cc"/>
+      <path d="M13 29h17v3H13z" fill="#a96b48"/>
+      <path d="M16 30h11v1H16z" fill="#d5a77a"/>
+      <path d="M32 30h5v2h2v5h-2v2h-6v-3h4v-3h-3z" fill="#a77b57"/>
+      <path d="M32 31h4v2h1v3h-2v1h-3v-1h3v-4h-3z" fill="#fff1cc"/>
+      <path d="M9 42h27v2H9z" fill="#d5b994"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#coffee"/>
+    <path d="M16 25h2v-4h2v-4h-2v-3h2v-3h2v5h-2v4h-2v5z M26 24h2v-4h-2v-4h2v-4h2v5h-2v3h2v4h-2v2h-2z" fill="#e9d8b8"/>
+  </g>
+  <g transform="translate(48 0)">
+    <use href="#coffee"/>
+    <path d="M17 25h2v-3h-2v-4h2v-3h2v-4h-2V8h2v3h2v4h-2v4h-2v3h2v3z M27 25h2v-4h2v-4h-2v-4h-2v4h2v3h-2z" fill="#e9d8b8"/>
+  </g>
+  <g transform="translate(96 0)">
+    <use href="#coffee"/>
+    <path d="M15 25h2v-4h2v-3h2v-4h-2v-4h-2v4h2v3h-2v3h-2z M26 25h2v-3h-2v-4h2v-3h2v-4h-2V7h-2v4h2v3h-2v4h-2v4h2z" fill="#e9d8b8"/>
+  </g>
+  <g transform="translate(144 0)">
+    <use href="#coffee"/>
+    <path d="M18 25h2v-4h-2v-3h-2v-4h2v-4h2v4h-2v3h2v4h2v4z M27 25h2v-4h2v-4h-2v-3h-2v-4h2V7h-2v3h-2v4h2v4h2v2h-2z" fill="#e9d8b8"/>
+  </g>
+</svg>

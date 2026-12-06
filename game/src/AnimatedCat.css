@@ -1,0 +1,19 @@
+.animated-cat-body, .animated-cat-head, .animated-cat-tail, .animated-cat-paw, .animated-cat-cup, .animated-cat-wave, .animated-cat-eyes { transform-box: fill-box; transform-origin: center bottom; }
+.animated-cat--idle .animated-cat-body { animation: cat-breathe 3s steps(100, end) infinite; }
+.animated-cat--walk .animated-cat-body { animation: cat-stride .5s steps(100, end) infinite; }
+.animated-cat--walk .animated-cat-paw--left { animation: cat-paw .5s steps(100, end) infinite; }
+.animated-cat--walk .animated-cat-paw--right { animation: cat-paw .5s steps(100, end) -.25s infinite; }
+.animated-cat-tail { animation: cat-tail 2.4s steps(100, end) infinite alternate; }
+.animated-cat-eyes { animation: cat-blink 4.5s steps(100, end) infinite; transform-origin: center; }
+.animated-cat--order .animated-cat-head { animation: cat-listen 1.8s steps(100, end) infinite; }
+.animated-cat-wave { animation: cat-wave 1.8s steps(100, end) infinite; }
+.animated-cat-cup { animation: cat-sip 4s steps(100, end) infinite; }
+@keyframes cat-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.05); } }
+@keyframes cat-stride { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes cat-paw { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes cat-tail { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes cat-blink { 0%, 43%, 47%, 100% { transform: scaleY(1); } 45% { transform: scaleY(.1); } }
+@keyframes cat-listen { 0%, 100% { transform: rotate(0); } 40%, 70% { transform: rotate(5deg); } }
+@keyframes cat-wave { 0%, 100% { transform: rotate(0); } 40%, 70% { transform: rotate(-20deg); } }
+@keyframes cat-sip { 0%, 45%, 100% { transform: translateY(0); } 58%, 75% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .animated-cat *, .animated-cat { animation: none !important; } }

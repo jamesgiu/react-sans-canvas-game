@@ -1,0 +1,17 @@
+.window-weather-view {
+  overflow: hidden;
+}
+
+.window-rain {
+  animation: window-rainfall 0.8s linear infinite;
+}
+
+@keyframes window-rainfall {
+  to { transform: translateY(24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window-rain {
+    animation: none;
+  }
+}

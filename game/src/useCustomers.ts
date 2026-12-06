@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
+import { Floor, PlacedItem } from './tycoon';
+import { findRoomRoute, RoomPoint } from './roomRouting';
 
 export type Customer = {
   id: number;
-  name: 'Mochi' | 'Pip' | 'Juniper';
+  name: string;
   x: number;
   y: number;
   phase: 'arriving' | 'queue' | 'ordering' | 'seated' | 'leaving';
   speech?: string;
+  floor?: Floor;
+  direction?: 'front' | 'back' | 'left' | 'right';
+  moving?: boolean;
 };
 
 type Point = { x: number; y: number };
@@ -14,8 +19,12 @@ type Visitor = Customer & {
   waypoint: Point | null;
   wait: number;
   seat: Point;
+  amenity?: string;
+  route?: RoomPoint[];
+  targetFloor?: Floor;
 };
 type Conversation = { first: number; second: number; age: number; lines: [string, string] };
+export type OutdoorCustomer = { id: number; name: Customer['name'] };
 type Simulation = {
   visitors: Visitor[];
   nextId: number;
@@ -23,14 +32,21 @@ type Simulation = {
   nextArrival: number;
   nextChat: number;
   conversation: Conversation | null;
+  waiting: number;
+  queue: OutdoorCustomer[];
+  outside: (OutdoorCustomer & { until: number })[];
+  cafeIndex: number;
 };
 
 const TICK_MS = 250;
 const STEP = 20;
 const CLEARANCE = 56;
 const ENTRANCE: Point = { x: 650, y: 490 };
-const NAMES: Customer['name'][] = ['Mochi', 'Pip', 'Juniper'];
-const SEATS: Point[] = [{ x: 90, y: 310 }, { x: 610, y: 290 }, { x: 490, y: 370 }];
+const ROSTERS = [['Mochi', 'Pip', 'Juniper'], ['Clover', 'Olive', 'Biscuit'], ['Maple', 'Miso', 'Willow']];
+type Options = { items: PlacedItem[]; sales: number; express: boolean; gardenSeats: number; expansion?: number };
+type NetworkOptions = { layouts: { items: PlacedItem[]; expansion: number }[]; sales: number; express: boolean; gardenSeats: number };
+const roomPoint = (x: number, y: number, floor: Floor = 'ground'): RoomPoint => ({ x: Math.max(0, Math.round((x - 61) / 58)), y: Math.max(1, Math.round((y - 270) / 40) + 1), floor });
+const roomPosition = (point: RoomPoint): Point => ({ x: 61 + point.x * 58, y: 270 + (point.y - 1) * 40 });
 const CHATS: [string, string][] = [
   ['Lovely day for coffee, isn’t it?', 'It really is. I’m glad you came!'],
   ['Have you seen the garden lately?', 'There are new little leaves everywhere.'],
@@ -51,12 +67,6 @@ function distance(a: Point, b: Point): number {
 
 function samePoint(a: Point, b: Point): boolean {
   return a.x === b.x && a.y === b.y;
-}
-
-function insideFurniture(point: Point): boolean {
-  return (point.x >= 110 && point.x <= 230 && point.y >= 280 && point.y <= 360) ||
-    (point.x >= 470 && point.x <= 590 && point.y >= 280 && point.y <= 340) ||
-    (point.x >= 40 && point.x <= 170 && point.y >= 430 && point.y <= 470);
 }
 
 function queuePosition(index: number): Point {
@@ -111,7 +121,7 @@ function nextStep(start: Point, goal: Point, obstacles: Point[], id: number): Po
     }
     for (const direction of directions) {
       const next = { x: current.x + direction.x, y: current.y + direction.y };
-      if (next.x < 30 || next.x > 710 || next.y < 250 || next.y > 490 || insideFurniture(next) ||
+      if (next.x < 30 || next.x > 710 || next.y < 250 || next.y > 490 ||
           obstacles.some(obstacle => distance(next, obstacle) < CLEARANCE)) continue;
       const nextKey = key(next);
       const score = scores.get(currentKey)! + 1;
@@ -125,34 +135,77 @@ function nextStep(start: Point, goal: Point, obstacles: Point[], id: number): Po
   return start;
 }
 
-function createSimulation(): Simulation {
-  return { visitors: [], nextId: 1, tick: 0, nextArrival: 1, nextChat: 0, conversation: null };
+export function createSimulation(cafeIndex = 0): Simulation {
+  return { visitors: [], nextId: cafeIndex * 1000000 + 1, tick: 0, nextArrival: 24 + cafeIndex * 12, nextChat: 0, conversation: null, waiting: 0, queue: [], outside: [], cafeIndex };
 }
 
 // This mutable simulation belongs solely to the effect, never to React state.
 // It returns purchase events separately from the rendered snapshot.
-function advance(sim: Simulation): number {
+export function advance(sim: Simulation, options: Options): number {
   sim.tick++;
   let sales = 0;
+  const names = ROSTERS[sim.cafeIndex % ROSTERS.length];
 
-    if (sim.tick >= sim.nextArrival && sim.visitors.length < NAMES.length &&
+  sim.outside = sim.outside.filter(visitor => visitor.until > sim.tick).slice(0, options.gardenSeats);
+  // Keep the queue in sync even if a simulation is initialized with a waiting count.
+  while (sim.queue.length < sim.waiting) {
+    const id = sim.nextId++;
+    sim.queue.push({ id, name: names[variation(id, 0, names.length)] });
+  }
+  if (sim.queue.length > sim.waiting) sim.queue.length = sim.waiting;
+  if (sim.tick >= sim.nextArrival) {
+    if (sim.waiting < 30) {
+      const id = sim.nextId++;
+      sim.queue.push({ id, name: names[variation(id, 0, names.length)] });
+      sim.waiting++;
+    }
+    sim.nextArrival = sim.tick + Math.max(12, 44 - Math.floor(options.sales / 4) * 2);
+  }
+  if (options.express && sim.waiting > 0 && sim.tick % 32 === 0) { sim.waiting--; sim.queue.shift(); sales++; }
+  if (sim.waiting > 0 && sim.visitors.length < names.length &&
       !sim.visitors.some(visitor => visitor.phase === 'leaving') &&
       sim.visitors.every(visitor => distance(visitor, ENTRANCE) >= CLEARANCE)) {
-    const available = NAMES.filter(name => !sim.visitors.some(visitor => visitor.name === name));
-    const id = sim.nextId++;
-    const name = available[variation(id, 0, available.length)];
+    sim.waiting--;
+    const { id, name } = sim.queue.shift()!;
+    const amenities = options.items.filter(item => ['table', 'sofa', 'toilet', 'study', 'bookshelf', 'beanbag'].includes(item.kind));
+    const amenity = amenities.length ? amenities[variation(id, 8, amenities.length)] : undefined;
     sim.visitors.push({
       id, name, ...ENTRANCE, phase: 'arriving', wait: 0,
-      seat: SEATS[NAMES.indexOf(name)],
+      seat: amenity ? roomPosition({ x: amenity.x, y: amenity.y, floor: amenity.floor || 'ground' }) : ENTRANCE,
+      amenity: amenity?.kind,
+      targetFloor: amenity?.floor || 'ground', floor: 'ground', direction: 'front',
       waypoint: { x: 570 + variation(id, 1, 3) * STEP, y: 430 + variation(id, 2, 2) * STEP },
     });
-    sim.nextArrival = sim.tick + 8 + variation(id, 4, 5);
   }
 
   const line = sim.visitors.filter(visitor => visitor.phase === 'arriving' || visitor.phase === 'queue' || visitor.phase === 'ordering');
   const counterOccupied = sim.visitors.some(visitor => !line.includes(visitor) && distance(visitor, queuePosition(0)) < CLEARANCE);
   const starts = new Map(sim.visitors.map(visitor => [visitor.id, { x: visitor.x, y: visitor.y }]));
   for (const visitor of sim.visitors) {
+    visitor.moving = false;
+    if (visitor.route && visitor.route.length > 0) {
+      const currentRoom = roomPoint(visitor.x, visitor.y, visitor.floor);
+      const goal = visitor.phase === 'leaving' ? roomPoint(610, 470) : roomPoint(visitor.seat.x, visitor.seat.y, visitor.targetFloor);
+      const refreshed = findRoomRoute(options.items, options.expansion || 0, currentRoom, goal);
+      if (!refreshed) continue;
+      visitor.route = refreshed.slice(1);
+      if (!visitor.route.length) continue;
+      const step = visitor.route.shift()!;
+      const next = roomPosition(step);
+      visitor.direction = next.x > visitor.x ? 'right' : next.x < visitor.x ? 'left' : next.y > visitor.y ? 'front' : 'back';
+      visitor.x = next.x;
+      visitor.y = next.y;
+      visitor.floor = step.floor;
+      visitor.moving = true;
+      continue;
+    }
+    if (visitor.route && visitor.phase === 'leaving') {
+      visitor.route = undefined;
+      visitor.waypoint = null;
+      visitor.x = ENTRANCE.x;
+      visitor.y = ENTRANCE.y;
+      continue;
+    }
     // Waypoints are optional; waiting for an occupied one can gridlock the door.
     if (visitor.waypoint && sim.visitors.some(other => other !== visitor && distance(other, visitor.waypoint!) < CLEARANCE)) {
       visitor.waypoint = null;
@@ -175,6 +228,8 @@ function advance(sim: Simulation): number {
         next = { x: visitor.x + Math.sign(next.x - visitor.x) * STEP, y: visitor.y + Math.sign(next.y - visitor.y) * STEP };
         if (!clear(next)) next = visitor;
       }
+      visitor.moving = next.x !== visitor.x || next.y !== visitor.y;
+      visitor.direction = next.x > visitor.x ? 'right' : next.x < visitor.x ? 'left' : next.y > visitor.y ? 'front' : next.y < visitor.y ? 'back' : visitor.direction;
       visitor.x = next.x;
       visitor.y = next.y;
     }
@@ -190,20 +245,34 @@ function advance(sim: Simulation): number {
     } else if (visitor.phase === 'ordering') {
       if (--visitor.wait <= 0) {
         sales++;
-        visitor.phase = 'seated';
+        const start = roomPoint(visitor.x, visitor.y);
+        const destination = roomPoint(visitor.seat.x, visitor.seat.y, visitor.targetFloor);
+        const route = visitor.amenity ? findRoomRoute(options.items, options.expansion || 0, start, destination) : null;
+        visitor.phase = route ? 'seated' : 'leaving';
+        visitor.route = route ? route.slice(1) : undefined;
+        if (route) { const position = roomPosition(start); visitor.x = position.x; visitor.y = position.y; }
         visitor.wait = 24 + variation(visitor.id, 6, 13);
       }
     } else if (visitor.phase === 'seated') {
       if (--visitor.wait <= 0) {
         visitor.phase = 'leaving';
-        visitor.waypoint = { x: 570 + variation(visitor.id, 7, 3) * STEP, y: 430 + variation(visitor.id, 8, 2) * STEP };
+        const route = findRoomRoute(options.items, options.expansion || 0, roomPoint(visitor.x, visitor.y, visitor.floor), roomPoint(610, 470));
+        visitor.route = route ? route.slice(1) : undefined;
+        if (!route) { visitor.phase = 'seated'; visitor.wait = 8; }
       }
     }
   }
-  sim.visitors = sim.visitors.filter(visitor => visitor.phase !== 'leaving' || visitor.waypoint !== null || !samePoint(visitor, ENTRANCE));
+  sim.visitors = sim.visitors.filter(visitor => {
+    const hasLeft = visitor.phase === 'leaving' && visitor.waypoint === null && samePoint(visitor, ENTRANCE);
+    if (hasLeft && options.gardenSeats > sim.outside.length) sim.outside.push({ id: visitor.id, name: visitor.name, until: sim.tick + 48 });
+    return !hasLeft;
+  });
 
   // Nearby customers exchange two lines, with at most one bubble visible at a time.
   for (const visitor of sim.visitors) delete visitor.speech;
+  for (const visitor of sim.visitors) if (visitor.phase === 'seated' && samePoint(visitor, visitor.seat) && visitor.amenity) {
+    visitor.speech = ({ toilet: 'A quick break!', study: 'Time to study.', bookshelf: 'A good book!', beanbag: 'So cozy!', table: 'Coffee time!', sofa: 'A comfy spot!' } as Record<string, string>)[visitor.amenity];
+  }
   if (sim.conversation) {
     const first = sim.visitors.find(visitor => visitor.id === sim.conversation!.first);
     const second = sim.visitors.find(visitor => visitor.id === sim.conversation!.second);
@@ -233,21 +302,41 @@ function advance(sim: Simulation): number {
   return sales;
 }
 
-export default function useCustomers(onSale: () => void): Customer[] {
-  const [customers, setCustomers] = useState<Customer[]>([]);
+export default function useCustomers(onSale: () => void, options: NetworkOptions): { customersByCafe: Customer[][]; waiting: number; outside: number; queueVisitors: OutdoorCustomer[]; gardenVisitors: OutdoorCustomer[]; tick: number } {
+  const [customersByCafe, setCustomersByCafe] = useState<Customer[][]>([]);
+  const [waiting, setWaiting] = useState(0);
+  const [outside, setOutside] = useState(0);
+  const [queueVisitors, setQueueVisitors] = useState<OutdoorCustomer[]>([]);
+  const [gardenVisitors, setGardenVisitors] = useState<OutdoorCustomer[]>([]);
+  const [tick, setTick] = useState(0);
   const onSaleRef = useRef(onSale);
+  const optionsRef = useRef(options);
   useEffect(() => { onSaleRef.current = onSale; }, [onSale]);
+  useEffect(() => { optionsRef.current = options; }, [options]);
 
   useEffect(() => {
-    const sim = createSimulation();
+    const simulations: Simulation[] = [];
+    let elapsedTicks = 0;
     const timer = window.setInterval(() => {
-      const sales = advance(sim);
+      const { layouts, sales: totalSales, express, gardenSeats } = optionsRef.current;
+      while (simulations.length < layouts.length) simulations.push(createSimulation(simulations.length));
+      let sales = 0;
+      simulations.forEach((sim, index) => {
+        const otherOccupants = simulations.reduce((count, other) => count + (other === sim ? 0 : other.outside.length), 0);
+        sales += advance(sim, { items: layouts[index]?.items || [], expansion: layouts[index]?.expansion, sales: totalSales, express: index === 0 && express, gardenSeats: Math.max(0, gardenSeats - otherOccupants) });
+      });
+      elapsedTicks++;
       // Copy only the public fields; future simulation ticks must not mutate state.
-      setCustomers(sim.visitors.map(({ id, name, x, y, phase, speech }) => ({ id, name, x, y, phase, speech })));
+      setCustomersByCafe(simulations.map(sim => sim.visitors.map(({ id, name, x, y, phase, speech, floor, direction, moving }) => ({ id, name, x, y, phase, speech, floor, direction, moving }))));
+      setWaiting(simulations.reduce((sum, sim) => sum + sim.waiting, 0));
+      setOutside(simulations.reduce((sum, sim) => sum + sim.outside.length, 0));
+      setQueueVisitors(simulations.flatMap(sim => sim.queue.map(({ id, name }) => ({ id, name }))));
+      setGardenVisitors(simulations.flatMap(sim => sim.outside.map(({ id, name }) => ({ id, name }))));
+      setTick(elapsedTicks);
       for (let i = 0; i < sales; i++) onSaleRef.current();
     }, TICK_MS);
     return () => window.clearInterval(timer);
   }, []);
 
-  return customers;
+  return { customersByCafe, waiting, outside, queueVisitors, gardenVisitors, tick };
 }

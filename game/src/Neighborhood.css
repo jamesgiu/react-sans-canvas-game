@@ -1,0 +1,115 @@
+.neighborhood {
+  overflow: hidden;
+  width: 100%;
+  color: #594b3d;
+  background: #fff8e9;
+  border: 2px solid #e5d6b7;
+  border-radius: 16px;
+  box-shadow: 0 8px 0 #e4d5b9, 0 16px 30px rgba(90, 68, 47, .12);
+  box-sizing: border-box;
+}
+
+.neighborhood-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 22px 15px;
+}
+
+.neighborhood-header h2 {
+  margin: 3px 0 0;
+  font: 700 22px/1.1 Georgia, serif;
+  letter-spacing: -.03em;
+}
+
+.neighborhood-eyebrow {
+  color: #a07b5b;
+  font: 700 10px/1.2 sans-serif;
+  letter-spacing: .16em;
+}
+
+.neighborhood-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font: 700 11px/1.2 sans-serif;
+}
+
+.neighborhood-status span {
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: #f0e7d1;
+  color: #735d48;
+}
+
+.neighborhood-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  shape-rendering: crispEdges;
+}
+
+.neighborhood-scene text {
+  user-select: none;
+  font-family: monospace;
+  font-weight: 700;
+}
+
+.neighborhood-shop-name { fill: #735044; font-size: 19px; letter-spacing: 2px; }
+.express-label { fill: #5b715b; font-size: 9px; }
+.neighborhood-area-title { fill: #5d5442; font-size: 17px; letter-spacing: 2px; }
+.neighborhood-area-subtitle { fill: #776d56; font-size: 11px; letter-spacing: 1px; }
+.neighborhood-empty { fill: #a28b70; font-size: 13px; }
+
+.neighborhood-tile { cursor: pointer; outline: none; }
+.neighborhood-tile rect { fill: #fff9d8; fill-opacity: .12; stroke: #f9f0c4; stroke-width: 2; stroke-dasharray: 6 4; }
+.neighborhood-tile path { fill: none; stroke: #fff9db; stroke-width: 2; opacity: .8; pointer-events: none; }
+.neighborhood-tile:hover rect, .neighborhood-tile:focus-visible rect { fill-opacity: .42; stroke: #fff; stroke-width: 4; stroke-dasharray: none; }
+.neighborhood-tile:focus-visible path { stroke: #604d3b; stroke-width: 3; }
+
+.outdoor-position { transition: transform .6s steps(6, end); }
+.outdoor-interactive { cursor: pointer; outline: none; }
+.outdoor-interactive:hover, .outdoor-interactive:focus-visible { filter: brightness(1.12) drop-shadow(0 0 3px #fff3bd); }
+.outdoor-name { opacity: 0; transition: opacity .15s; }
+.outdoor-interactive:hover + .outdoor-name, .outdoor-interactive:focus-visible + .outdoor-name { opacity: 1; }
+.neighborhood-scene .outdoor-name text { font-size: 9px; fill: #625341; }
+.neighborhood-scene .outdoor-speech text { font: bold 10px 'Courier New', monospace; fill: #513c2d; }
+.neighborhood-cat, .outdoor-tail { transform-box: fill-box; transform-origin: center bottom; }
+.neighborhood-cat { animation: neighborhood-bob 2.4s steps(2, end) infinite; }
+.outdoor-tail { animation: neighborhood-tail 2.4s steps(2, end) infinite alternate; }
+.neighborhood-clouds { animation: neighborhood-cloud-drift 8s ease-in-out infinite alternate; }
+.neighborhood-rain { animation: neighborhood-rainfall .7s linear infinite; }
+.garden-foliage { transform-box: fill-box; transform-origin: center bottom; animation: garden-sway 4s steps(100, end) infinite alternate; }
+
+.neighborhood-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  color: #806b55;
+  font: 700 11px/1.4 sans-serif;
+  letter-spacing: .025em;
+}
+
+.neighborhood-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #84aa78; }
+
+@keyframes neighborhood-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes neighborhood-tail { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+@keyframes neighborhood-cloud-drift { from { transform: translateX(0); } to { transform: translateX(12px); } }
+@keyframes neighborhood-rainfall { from { transform: translateY(0); } to { transform: translateY(20px); } }
+@keyframes garden-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+@media (max-width: 520px) {
+  .neighborhood-header { padding: 14px; }
+  .neighborhood-header h2 { font-size: 19px; }
+  .neighborhood-status { font-size: 10px; }
+  .neighborhood-status span { padding: 6px; }
+  .neighborhood-footer { padding: 11px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neighborhood-cat, .outdoor-tail, .neighborhood-clouds, .neighborhood-rain, .garden-foliage { animation: none; }
+  .outdoor-position, .outdoor-name { transition: none; }
+}

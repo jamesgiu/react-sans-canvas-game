@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
+import { worldAt } from './world';
 
 beforeEach(() => {
   localStorage.clear();
@@ -99,4 +100,116 @@ test('memory cutscenes can be skipped and replayed from the journal', () => {
   expect(screen.getByRole('dialog', { name: /a familiar melody/i })).toBeInTheDocument();
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(screen.queryByRole('dialog', { name: /a familiar melody/i })).not.toBeInTheDocument();
+});
+
+test('designs and expands the café, hires staff, and restores the floor plan', () => {
+  localStorage.setItem('little-last-coffee-save-v1', JSON.stringify({ beans: 500, cups: 0, levels: [0, 0, 0], chapter: 0, line: 0, savedAt: Date.now() }));
+  const { unmount } = render(<App />);
+  expect(screen.queryByRole('button', { name: /floor row 2 column 1/i })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /build & decorate/i }));
+  expect(screen.getByRole('button', { name: /floor row 2 column 2, empty/i })).toBeInTheDocument();
+  fireEvent.keyDown(screen.getByRole('button', { name: /floor row 5 column 4, empty/i }), { key: 'Enter' });
+  expect(document.querySelector('[data-furniture="table"]')).toBeInTheDocument();
+  expect(screen.getByText('2 beans')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /floor row 5 column 4, table/i }));
+  expect(screen.getByRole('status')).toHaveTextContent('Choose empty floor tiles');
+  fireEvent.click(screen.getByRole('button', { name: /sofa.*25/i }));
+  fireEvent.click(screen.getByRole('button', { name: /rotate/i }));
+  fireEvent.click(screen.getByRole('button', { name: /floor row 4 column 5, empty/i }));
+  expect(screen.getByRole('button', { name: /floor row 5 column 5, sofa/i })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /window.*12/i }));
+  fireEvent.click(screen.getByRole('button', { name: /floor row 5 column 6, empty/i }));
+  expect(screen.getByRole('status')).toHaveTextContent('back-wall');
+  fireEvent.click(screen.getByRole('button', { name: /wall row 1 column 1, empty/i }));
+  fireEvent.click(screen.getByRole('button', { name: /hire waiter/i }));
+  fireEvent.click(screen.getByRole('button', { name: /hire barista/i }));
+  fireEvent.click(screen.getByRole('button', { name: /expand · 60/i }));
+  expect(screen.getByText('3 beans')).toBeInTheDocument();
+  expect(screen.getByText('14 × 8 TILES')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /done building/i }));
+  expect(document.querySelector('[data-furniture="sofa"]')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /floor row 5 column 5/i })).not.toBeInTheDocument();
+  unmount();
+  render(<App />);
+  expect(document.querySelector('[data-furniture="sofa"]')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /build & decorate/i }));
+  expect(screen.getByRole('button', { name: /floor row 5 column 5, sofa/i })).toBeInTheDocument();
+  expect(screen.getByText('14 × 8 TILES')).toBeInTheDocument();
+  expect(screen.getByText('3 beans')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /remove item/i }));
+  fireEvent.click(screen.getByRole('button', { name: /floor row 5 column 5, sofa/i }));
+  expect(screen.getByRole('button', { name: /floor row 4 column 5, empty/i })).toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent('Half its cost was refunded');
+});
+
+test('tycoon bonuses apply to offline sales and passive earnings', () => {
+  localStorage.setItem('little-last-coffee-save-v1', JSON.stringify({ beans: 0, cups: 0, levels: [0, 0, 0], chapter: 0, line: 0, savedAt: Date.now() - 10000, tycoon: {
+    expansion: 0, items: [{ kind: 'table', x: 0, y: 1, rotated: false }, { kind: 'vending', x: 1, y: 1, rotated: false }], staff: { barista: 1, waiter: 1, janitor: 0 },
+  } }));
+  render(<App />);
+  const saved = JSON.parse(localStorage.getItem('little-last-coffee-save-v1')!);
+  expect(saved.beans).toBeCloseTo(9); // Two 3-bean sales, plus 10 seconds at 0.3/sec.
+  expect(saved.cups).toBeCloseTo(5);
+  expect(saved.customerSales).toBe(2);
+});
+
+test('builds a garden, express hatch, and independent second café that persist', () => {
+  localStorage.setItem('little-last-coffee-save-v1', JSON.stringify({ beans: 500, cups: 0, levels: [0, 0, 0], chapter: 0, line: 0, savedAt: Date.now() }));
+  const { unmount } = render(<App />);
+  expect(document.querySelector('[data-furniture]')).not.toBeInTheDocument();
+  expect(screen.queryAllByRole('button', { name: /talk to/i })).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: /neighborhood & garden/i }));
+  fireEvent.click(screen.getByRole('button', { name: /open another café/i }));
+  fireEvent.click(screen.getByRole('button', { name: /open express hatch/i }));
+  fireEvent.click(screen.getByRole('button', { name: /decorate garden/i }));
+  fireEvent.click(screen.getByRole('button', { name: /patio table · 22/i }));
+  fireEvent.click(screen.getByRole('button', { name: /garden tile 1, 1, empty/i }));
+  expect(screen.getByRole('status')).toHaveTextContent('Patio table placed');
+  fireEvent.click(screen.getByRole('button', { name: /^☕ café$/i }));
+  fireEvent.click(screen.getByRole('button', { name: /café 2/i }));
+  fireEvent.click(screen.getByRole('button', { name: /build & decorate/i }));
+  fireEvent.click(screen.getByRole('button', { name: /beanbag.*12/i }));
+  fireEvent.click(screen.getByRole('button', { name: /floor row 2 column 1, empty/i }));
+  expect(document.querySelector('[data-furniture="beanbag"]')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /original café/i }));
+  expect(document.querySelector('[data-furniture="beanbag"]')).not.toBeInTheDocument();
+  unmount();
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: /café 2/i }));
+  expect(document.querySelector('[data-furniture="beanbag"]')).toBeInTheDocument();
+  const saved = JSON.parse(localStorage.getItem('little-last-coffee-save-v1')!);
+  expect(saved.tycoon.express).toBe(true);
+  expect(saved.tycoon.garden).toEqual([{ kind: 'patio', x: 0, y: 0 }]);
+  expect(saved.tycoon.branches[0].items[0].kind).toBe('beanbag');
+});
+
+test('day and weather cycles change independently over time', () => {
+  expect(worldAt(0)).toEqual({ isNight: false, weather: 'sunny' });
+  expect(worldAt(90000)).toEqual({ isNight: false, weather: 'cloudy' });
+  expect(worldAt(120000)).toEqual({ isNight: true, weather: 'cloudy' });
+  expect(worldAt(180000)).toEqual({ isNight: true, weather: 'rainy' });
+  expect(worldAt(240000)).toEqual({ isNight: false, weather: 'rainy' });
+});
+
+test('builds and restores separate floors with walls, doors and paired stairs', () => {
+  localStorage.setItem('little-last-coffee-save-v1', JSON.stringify({ beans: 500, cups: 0, levels: [0, 0, 0], chapter: 0, line: 0, savedAt: Date.now() }));
+  const { unmount } = render(<App/>);
+  fireEvent.click(screen.getByRole('button', { name: /build & decorate/i }));
+  fireEvent.click(screen.getByRole('button', { name: /wall blocks movement/i }));
+  fireEvent.click(screen.getByRole('button', { name: /floor row 2 column 1, empty/i }));
+  fireEvent.click(screen.getByRole('button', { name: /door a walkable/i }));
+  fireEvent.click(screen.getByRole('button', { name: /floor row 3 column 1, empty/i }));
+  fireEvent.click(screen.getByRole('button', { name: /staircase match/i }));
+  fireEvent.click(screen.getByRole('button', { name: /floor row 2 column 2, empty/i }));
+  fireEvent.click(screen.getByRole('button', { name: /unlock basement/i }));
+  fireEvent.click(screen.getByRole('button', { name: /floor row 2 column 2, empty/i }));
+  expect(document.querySelectorAll('[data-furniture="stairs"]')).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: /unlock rooftop/i }));
+  expect(screen.getByRole('button', { name: /ground floor/i })).toBeInTheDocument();
+  unmount();
+  render(<App/>);
+  const saved = JSON.parse(localStorage.getItem('little-last-coffee-save-v1')!);
+  expect(saved.tycoon.basement).toBe(true);
+  expect(saved.tycoon.roof).toBe(true);
+  expect(saved.tycoon.items.map((item: { kind: string; floor: string }) => [item.kind, item.floor])).toEqual([['wall', 'ground'], ['door', 'ground'], ['stairs', 'ground'], ['stairs', 'basement']]);
 });

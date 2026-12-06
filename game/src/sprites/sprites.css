@@ -1,0 +1,74 @@
+/* Each class works on its own; modifiers can also be added to a base class. */
+.sprite-cat,
+.sprite-cat--sip,
+.sprite-beep,
+.sprite-beep--brew,
+.sprite-coffee {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 192px 48px;
+  image-rendering: pixelated;
+  animation: sprite-frames 1s steps(4, end) infinite;
+}
+
+.sprite-cat,
+.sprite-cat--sip {
+  background-image: url('./cat.svg');
+}
+
+.sprite-beep,
+.sprite-beep--brew {
+  background-image: url('./beep.svg');
+}
+.sprite-beep { animation-name: sprite-idle-frames; animation-timing-function: steps(2, end); }
+
+.sprite-coffee {
+  background-image: url('./coffee.svg');
+  animation-duration: 1.6s;
+}
+
+/* The last two frames are reserved for these actions. */
+.sprite-cat--sip,
+.sprite-beep--brew {
+  background-position: -96px 0;
+  animation-name: sprite-action-frames;
+  animation-timing-function: steps(2, end);
+}
+
+@keyframes sprite-frames {
+  from { background-position: 0 0; }
+  to { background-position: -192px 0; }
+}
+
+@keyframes sprite-action-frames {
+  from { background-position: -96px 0; }
+  to { background-position: -192px 0; }
+}
+@keyframes sprite-idle-frames {
+  from { background-position: 0 0; }
+  to { background-position: -96px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprite-cat,
+  .sprite-cat--sip,
+  .sprite-beep,
+  .sprite-beep--brew,
+  .sprite-coffee {
+    animation: none;
+  }
+}
+
+.cafe-cat-sprite:not(.sprite-cat--sip) {
+  width: 48px; height: 48px; background: url('./cat-directions.svg') 0 0 / 192px 48px no-repeat;
+  image-rendering: pixelated; animation: sprite-walk .55s steps(2, end) infinite alternate;
+}
+.cafe-cat-sprite.cat-facing-right { background-position: -48px 0; }
+.cafe-cat-sprite.cat-facing-left { background-position: -48px 0; transform: scaleX(-1); }
+.cafe-cat-sprite.cat-facing-back { background-position: -96px 0; }
+.cafe-cat-sprite.cat-facing-threequarter { background-position: -144px 0; }
+@keyframes sprite-walk { from { translate: 0 0; } to { translate: 0 -3px; } }
+@media (prefers-reduced-motion: reduce) { .cafe-cat-sprite:not(.sprite-cat--sip) { animation: none; } }

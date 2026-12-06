@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="48" viewBox="0 0 192 48" shape-rendering="crispEdges">
+  <title>Ginger cat directions: front, right profile, back, three-quarter right</title>
+  <defs>
+    <!-- Shared upright body, in the same ginger palette as cat.svg. -->
+    <g id="upright-body">
+      <path d="M8 26h3v-4h22v4h4v12h-4v3H11v-3H8z" fill="#a66c50"/>
+      <path d="M11 25h22v3h2v8h-3v3H12v-3h-2v-8h1z" fill="#e6a779"/>
+    </g>
+    <g id="front-head">
+      <path d="M9 5h6v4h4V7h10v2h4V5h6v17h-3v5H12v-5H9z" fill="#a66c50"/>
+      <path d="M12 8h2v4h5v-2h10v2h5V8h2v13h-3v3H15v-3h-3z" fill="#e6a779"/>
+      <path d="M12 9h2v3h-2z M34 9h2v3h-2z" fill="#e8a08d"/>
+    </g>
+  </defs>
+
+  <!-- Frame 1: front, with symmetrical eyes, muzzle and paws. -->
+  <g>
+    <path d="M33 31h5v-3h3v-6h3v9h-3v3h-8z" fill="#a66c50"/>
+    <use href="#upright-body"/>
+    <path d="M17 29h14v8H17z" fill="#f9d4ad"/>
+    <use href="#front-head"/>
+    <path d="M16 17h3v3h-3z M29 17h3v3h-3z" fill="#443d37"/>
+    <path d="M22 20h4v2h-1v2h-2v-2h-1z" fill="#f9d4ad"/>
+    <path d="M11 38h7v5h-7z M28 38h7v5h-7z" fill="#a66c50"/>
+    <path d="M12 39h5v2h-5z M29 39h5v2h-5z" fill="#f9d4ad"/>
+  </g>
+
+  <!-- Frame 2: right profile; one eye, projecting muzzle and a tail behind. -->
+  <g transform="translate(48 0)">
+    <path d="M13 33H8v-3H5v-7H2v10h3v3h8z" fill="#a66c50"/>
+    <path d="M12 26h19v3h4v9h-4v3H12v-3H9v-9h3z" fill="#a66c50"/>
+    <path d="M13 28h17v3h3v5h-3v3H13v-3h-2v-5h2z" fill="#e6a779"/>
+    <path d="M13 6h6v4h8V8h6v5h3v4h3v5h-3v3h-4v3H16v-3h-3v-4h-3V10h3z" fill="#a66c50"/>
+    <path d="M14 9h3v4h10v-2h3v4h4v4h3v2h-3v3h-3v1H17v-3h-4v-3h-1v-8h2z" fill="#e6a779"/>
+    <path d="M14 10h2v3h-2z" fill="#e8a08d"/>
+    <path d="M27 17h3v3h-3z M36 19h2v2h-2z" fill="#443d37"/>
+    <path d="M31 21h5v3h-5z" fill="#f9d4ad"/>
+    <path d="M12 38h7v5h-7z M27 38h7v5h-7z" fill="#a66c50"/>
+    <path d="M13 39h5v2h-5z M28 39h5v2h-5z" fill="#f9d4ad"/>
+  </g>
+
+  <!-- Frame 3: back, with solid ear backs, tabby markings and a central tail. -->
+  <g transform="translate(96 0)">
+    <use href="#upright-body"/>
+    <path d="M9 5h6v4h4V7h10v2h4V5h6v17h-3v5H12v-5H9z" fill="#a66c50"/>
+    <path d="M12 8h2v4h5v-2h10v2h5V8h2v13h-3v3H15v-3h-3z" fill="#e6a779"/>
+    <path d="M20 10h3v4h-3z M25 10h3v4h-3z M17 15h3v2h-3z M28 15h3v2h-3z" fill="#c58360"/>
+    <path d="M15 29h5v2h-5z M28 29h5v2h-5z M13 33h5v2h-5z M30 33h5v2h-5z" fill="#c58360"/>
+    <path d="M21 32h6v8h3v3h-8v-2h-1z" fill="#a66c50"/>
+    <path d="M23 33h2v6h-2z" fill="#e6a779"/>
+    <path d="M11 38h7v5h-7z M30 38h5v5h-5z" fill="#a66c50"/>
+  </g>
+
+  <!-- Frame 4: three-quarter right, with an offset muzzle and foreshortened far eye. -->
+  <g transform="translate(144 0)">
+    <path d="M12 33H8v-3H5v-6H2v9h3v3h7z" fill="#a66c50"/>
+    <use href="#upright-body"/>
+    <path d="M20 29h12v8H20z" fill="#f9d4ad"/>
+    <path d="M10 5h6v4h5V7h9v2h3V5h6v17h-2v4h-4v2H16v-2h-4v-4h-2z" fill="#a66c50"/>
+    <path d="M13 8h2v4h6v-2h9v2h4V8h2v13h-2v3h-3v1H17v-2h-4z" fill="#e6a779"/>
+    <path d="M13 9h2v3h-2z M34 9h2v3h-2z" fill="#e8a08d"/>
+    <path d="M19 17h3v3h-3z M32 17h2v3h-2z" fill="#443d37"/>
+    <path d="M26 20h5v2h-1v2h-3v-2h-1z" fill="#f9d4ad"/>
+    <path d="M10 38h7v5h-7z M28 38h7v5h-7z" fill="#a66c50"/>
+    <path d="M11 39h5v2h-5z M29 39h5v2h-5z" fill="#f9d4ad"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+.world-tabs, .cafe-selector { display: flex; gap: 7px; flex-wrap: wrap; padding: 8px; background: #5e4030; border: 3px solid #39271e; }
+.world-tabs button, .cafe-selector button, .garden-options button, .world-purchases button { border: 2px solid #674731; background: #ead0a4; color: #59412e; font-weight: 700; padding: 9px 12px; cursor: pointer; }
+.world-tabs button[aria-pressed="true"], .cafe-selector button[aria-pressed="true"], .garden-options button[aria-pressed="true"] { background: #78965f; color: #fff1d1; box-shadow: inset 0 2px #a9c78b; }
+.world-tabs button span { font-size: 10px; opacity: .8; }
+.cafe-selector { padding: 5px 8px; border-top: 0; }.cafe-selector button { padding: 5px 10px; font-size: 11px; }
+.world-controls { padding: 18px; border: 5px solid #76503a; background: #e8c99a; color: #4e3728; box-shadow: inset 0 0 0 3px #f9e3b9, 0 0 0 3px #39271e, 0 7px #122019; }
+.world-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }.world-heading h2 { margin: 4px 0; font-size: 20px; }.world-heading p, .world-controls p { font-size: 11px; color: #785a40; line-height: 1.5; }
+.world-purchases { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }.world-purchases button { flex: 1 1 190px; text-align: left; }.world-purchases button small { display: block; margin-top: 4px; font-weight: 400; }.world-purchases button:disabled { opacity: .55; cursor: not-allowed; }
+.garden-options { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }.garden-options button { font-size: 11px; }
+.neighborhood { border-radius: 0; border: 5px solid #76503a; box-shadow: 0 0 0 3px #39271e; }

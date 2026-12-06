@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="48" viewBox="0 0 192 48" shape-rendering="crispEdges">
+  <title>Beep rolling and brewing sprites</title>
+  <defs>
+    <g id="beep">
+      <!-- Beep's sage-green chassis, cream eyes, and amber indicator. -->
+      <path d="M5 15h3v-4h32v4h3v19h-3v4H8v-4H5z" fill="#4e6d5f"/>
+      <path d="M8 13h32v4h2v12h-3v4H9v-4H6V17h2z" fill="#91b29d"/>
+      <path d="M12 16h24v3h3v8h-3v3H12v-3H9v-8h3z" fill="#c3d6b7"/>
+      <path d="M16 20h16v7H16z" fill="#56786b"/>
+      <path d="M19 22h3v3h-3z M26 22h3v3h-3z" fill="#fff1c5"/>
+      <path d="M35 21h3v3h-3z" fill="#f4c978"/>
+      <path d="M11 34h26v2H11z" fill="#d6e0bf"/>
+    </g>
+    <g id="wheels">
+      <path d="M10 36h8v7h-8z M30 36h8v7h-8z" fill="#4e6d5f"/>
+      <path d="M12 38h4v3h-4z M32 38h4v3h-4z" fill="#91b29d"/>
+    </g>
+    <g id="brew-cup">
+      <path d="M32 29h9v8h-9z M41 31h3v4h-3v-1h2v-2h-2z" fill="#fff1cc"/>
+      <path d="M33 30h7v2h-7z" fill="#a96b48"/>
+    </g>
+  </defs>
+  <!-- Frames 1–2: wheels turn and the body rocks as Beep rolls. -->
+  <g>
+    <use href="#wheels"/>
+    <use href="#beep"/>
+    <path d="M13 38h2v3h-2z M33 38h2v3h-2z" fill="#d6e0bf"/>
+  </g>
+  <g transform="translate(48 0)">
+    <use href="#wheels"/>
+    <use href="#beep" transform="translate(0 -1)"/>
+    <path d="M12 39h4v1h-4z M32 39h4v1h-4z" fill="#d6e0bf"/>
+  </g>
+  <!-- Frames 3–4: extend the brewer arm, then pour into the cup. -->
+  <g transform="translate(96 0)">
+    <use href="#wheels"/>
+    <use href="#beep"/>
+    <path d="M36 28h5v-3h3v4h-2v2h-6z" fill="#4e6d5f"/>
+    <use href="#brew-cup"/>
+    <path d="M35 25h2v-3h2v3h-2v2h-2z" fill="#e9d8b8"/>
+  </g>
+  <g transform="translate(144 0)">
+    <use href="#wheels"/>
+    <use href="#beep"/>
+    <path d="M35 27h5v-5h4v5h-2v3h-7z" fill="#4e6d5f"/>
+    <path d="M40 20h4v3h-4z" fill="#c3d6b7"/>
+    <path d="M38 24h2v5h-2z" fill="#a96b48"/>
+    <use href="#brew-cup"/>
+    <path d="M34 26h2v-3h2v3h-2v2h-2z" fill="#e9d8b8"/>
+  </g>
+</svg>
